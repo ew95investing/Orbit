@@ -1573,6 +1573,7 @@ body.tv-lock{overflow:hidden}
       <option value="15m">15m</option>
       <option value="1h">1h</option>
       <option value="4h">4h</option>
+<option value="8h">8h</option>
       <option value="1d">1d</option>
       <option value="1w">1w</option>
     </select>
@@ -1625,7 +1626,7 @@ body.tv-lock{overflow:hidden}
             <button class="tf-btn" data-tf="5m">5m</button>
             <button class="tf-btn" data-tf="15m">15m</button>
             <button class="tf-btn" data-tf="1h">1h</button>
-            <button class="tf-btn" data-tf="4h">4h</button>
+            <button class="tf-btn" data-tf="4h">4h</button><button class="tf-btn" data-tf="8h">8h</button>
             <button class="tf-btn" data-tf="1d">1D</button>
             <button class="tf-btn" data-tf="1w">1W</button>
           </div>
@@ -1635,7 +1636,7 @@ body.tv-lock{overflow:hidden}
       <div class="modal-top" id="modalTop">
         <div id="proBar">
           <div class="pb-g tfg">
-            <button class="tf-btn" data-tf="1m">1m</button><button class="tf-btn" data-tf="5m">5m</button><button class="tf-btn" data-tf="15m">15m</button><button class="tf-btn" data-tf="1h">1h</button><button class="tf-btn" data-tf="4h">4h</button><button class="tf-btn" data-tf="1d">1D</button><button class="tf-btn" data-tf="1w">1W</button>
+            <button class="tf-btn" data-tf="1m">1m</button><button class="tf-btn" data-tf="5m">5m</button><button class="tf-btn" data-tf="15m">15m</button><button class="tf-btn" data-tf="1h">1h</button><button class="tf-btn" data-tf="4h">4h</button><button class="tf-btn" data-tf="8h">8h</button><button class="tf-btn" data-tf="1d">1D</button><button class="tf-btn" data-tf="1w">1W</button>
           </div>
           <div class="pb-g">
             <button data-ptype="candles" title="蜡烛图">蜡烛</button><button data-ptype="hollow" title="空心蜡烛">空心</button><button data-ptype="ha" title="Heikin-Ashi 平均K线">平均K</button><button data-ptype="line" title="折线">折线</button><button data-ptype="area" title="面积">面积</button>
@@ -6516,9 +6517,7 @@ function cycleActionHint(p){
   p._srr=smooth;
   const remRRVal=smooth*origRR;
   const rrTxt=`现价剩余R:R约${remRRVal.toFixed(2)}:1(原始${origRR.toFixed(2)}:1的${(smooth*100).toFixed(0)}%)`;
-  if(smooth<0.45)return{cls:"warn",text:`${rrTxt} · 现价追进去性价比已明显变差,不建议追,可以等回踩,或直接跳过看下一期`};
-  if(smooth<0.85)return{cls:"neutral",text:`${rrTxt} · 处于边缘,若仍想跟进,按现价重新算止损距离、仓位比原计划减半,不要照抄原止损价`};
-  return{cls:"ok",text:`${rrTxt} · 现价与建议入场价接近,若要参考,滑点很小,可按原计划跟进`};
+  return{cls:"warn",text:`${rrTxt} · 周期榜是模拟追踪("持仓中"不代表你有仓),不是下单信号;下单只看币详情顶部判定`};
 }
 function cycleStatusBadge(p){
   if(p.outcome==="void")return`<span class="trk-badge" style="color:#8a8f98;background:rgba(138,143,152,.12);" title="${esc(p.settlementFallback||"")}">⚪ 无K线数据·未计盈亏</span>`;
@@ -13874,7 +13873,7 @@ async function dpmComputeTf(symbol,cfg,bars,htfBars,btcBars,fundRecs,nowMs){
   }
   // 因果对齐的辅助序列
   const aux={htf:null,btc:null,fund:null,flowOk:true};
-  const durH=cfg.htf?({"1h":3600,"4h":14400,"1d":86400,"1w":604800}[cfg.htf]):0;
+  const durH=cfg.htf?({"1h":3600,"4h":14400,"8h":28800,"1d":86400,"1w":604800}[cfg.htf]):0;
   if(cfg.htf&&htfBars&&htfBars.length>=60)aux.htf=dpmAsOf(bars,dur,htfBars,durH,dpmTrendSeries(htfBars));
   if(btcBars&&btcBars.length>=60&&symbol!=="BTCUSDT")aux.btc=dpmAsOf(bars,dur,btcBars,dur,dpmTrendSeries(btcBars));
   if(cfg.fund&&fundRecs&&fundRecs.length>=200)aux.fund=dpmFundingAligned(bars,dur,fundRecs);
@@ -16497,7 +16496,7 @@ window.__desk=(c,hd,tfs)=>{ /* c:已收盘K线; hd:[{end,dir}] 大周期方向; 
   if(px===null)break;const last=(px-en)*d/risk;R.push((half?(half+last)/2:last)-Math.abs(en)*.0014/risk);D.push([d,half>0,R[R.length-1],tp1]);i=k}
  const now=at(n-1),Q=D.filter(x=>x[0]===now.d);return{now,D,dn:Q.length,dh:Q.filter(x=>x[1]).length,dw:Q.filter(x=>x[2]>0).reduce((s,x)=>s+x[2],0),dk:Q.filter(x=>x[2]>0).length,dr:Q.reduce((s,x)=>s+x[2],0),n:R.length,win:R.filter(v=>v>0).length,sum:R.reduce((s,v)=>s+v,0)}};
 window.__levels=async k=>{const top=document.getElementById("modalTop");if(!top)return;let el=document.getElementById("ob-lv");if(!el){el=document.createElement("div");el.id="ob-lv";top.before(el)}
- const tok=window.__dt=(window.__dt||0)+1,sym=window.selectedSymbol,tf=window.chartInterval||"1h",SEC={"1m":60,"5m":300,"15m":900,"1h":3600,"4h":14400,"1d":86400,"1w":604800},HT={"1m":"15m","5m":"1h","15m":"4h","1h":"4h","4h":"1d","1d":"1w","1w":"1w"}[tf]||"4h";
+ const tok=window.__dt=(window.__dt||0)+1,sym=window.selectedSymbol,tf=window.chartInterval||"1h",SEC={"1m":60,"5m":300,"15m":900,"1h":3600,"4h":14400,"8h":28800,"1d":86400,"1w":604800},HT={"1m":"15m","5m":"1h","15m":"4h","1h":"4h","4h":"1d","8h":"1d","1d":"1w","1w":"1w"}[tf]||"4h";
  (window.__pl||[]).forEach(l=>{try{candleSeries.removePriceLine(l)}catch(e){}});window.__pl=[];el.textContent="正在核对大周期与历史战绩…";
  try{const get=async iv=>(await Promise.race([fetchJSON(`https://fapi.binance.com/fapi/v1/klines?symbol=${sym}&interval=${iv}&limit=1500`),new Promise((_,no)=>setTimeout(()=>no(new Error("超时")),20000))])).slice(0,-1).map(x=>({time:x[0]/1000,open:+x[1],high:+x[2],low:+x[3],close:+x[4],volume:+x[5]}));
   const[b,h]=await Promise.all([get(tf),get(HT)]);if(tok!==window.__dt)return;
@@ -16598,7 +16597,7 @@ window.__levels=async k=>{window.__last=null;await base(k);const el=document.get
 </script>
 <script>
 /* 唯一判定: 币详情与回顾页都用这里,避免两边结论不同 */
-(()=>{const SEC={"1m":60,"5m":300,"15m":900,"1h":3600,"4h":14400,"1d":86400,"1w":604800},HT={"1m":"15m","5m":"1h","15m":"4h","1h":"4h","4h":"1d","1d":"1w","1w":"1w"},CA=new Map(),P=v=>+v.toPrecision(6);
+(()=>{const SEC={"1m":60,"5m":300,"15m":900,"1h":3600,"4h":14400,"8h":28800,"1d":86400,"1w":604800},HT={"1m":"15m","5m":"1h","15m":"4h","1h":"4h","4h":"1d","8h":"1d","1d":"1w","1w":"1w"},CA=new Map(),P=v=>+v.toPrecision(6);
 const get=p=>Promise.race([fetchJSON("https://fapi.binance.com"+p),new Promise((_,n)=>setTimeout(()=>n(new Error("超时")),20000))]);
 const G=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},S=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const FOMC=["2027-01-27T19:00Z","2027-03-17T18:00Z","2027-04-28T18:00Z","2027-06-09T18:00Z","2027-07-28T18:00Z","2027-09-15T18:00Z","2027-11-17T19:00Z"].map(Date.parse);
@@ -16616,18 +16615,38 @@ function judge(sym,tf,w){if(!w.o)return{sym,tf,s:"no",head:"不做",why:"上市�
  if(block||r.s==="no")return{...V,s:"no",head:block?"停手":"不做",why:block||r.why};
  const q=pool?pool[r.d]:stat(w.o.D.filter(x=>x[0]===r.d)),fee=.0014*Math.abs(r.e)/Math.abs(r.e-r.sl),be=(1+fee)/(1+(q.dw+11)/(q.dk+10)),p=(q.h+10*be)/(q.n+10),crowd=w.fr*r.d>.0005;
  const ok=q.n>=30&&q.dr>0&&p>=be+(crowd?.1:.05),side=r.d>0?"做多":"做空";
- return{...V,q,p,be,crowd,s:!ok?"watch":r.s,head:!ok?"只观察:"+side+"(历史胜算不够)":r.s==="go"?"可进场 · "+side:"等待:收盘"+(r.d>0?"站上 ":"跌破 ")+P(r.key)+" 且放量"}}
-const when=V=>{const a=V.q&&V.q.bars;if(!a||a.length<10)return"到 TP1 时间:样本不足,不估计";const t=x=>{const h=x*SEC[V.tf]/3600;return h<48?Math.round(h)+" 小时":(h/24).toFixed(1)+" 天"},at=f=>a[Math.floor((a.length-1)*f)];return`历史上到过 TP1 的单:一半在 ${t(at(.5))}内,四分之三在 ${t(at(.75))}内(没到的不计入)`};
+ return{...V,q,p,be,crowd,s:!ok?"watch":r.s,head:!ok?(q.n<30?"只观察:"+side+"(样本池未建成)":q.dr<=0?"不做:这套规则"+side+"历史上是亏的":"只观察:"+side+"(优势太薄,扣费后不够)"):r.s==="go"?"可进场 · "+side:"等待:收盘"+(r.d>0?"站上 ":"跌破 ")+P(r.key)+" 且放量"}}
+async function pool(tf,tok,el){if(Date.now()-G("ob_poolt_"+tf,0)<864e5&&G("ob_pool_"+tf,null))return;
+  let list=[];try{list=(await get("/fapi/v1/ticker/24hr")).filter(t=>{if(!/USDT$/.test(t.symbol))return false;try{const a=TRADFI_META.get(t.symbol);return!a||a.assetClass==="CRYPTO"}catch(e){return true}}).sort((a,b)=>b.quoteVolume-a.quoteVolume).slice(0,40).map(t=>t.symbol)}catch(e){return}
+  const D=[];let done=0;for(let i=0;i<list.length;i++){if(tok!==window.__dt)return;el.textContent=`首次建立 ${tf} 历史样本池 ${i+1}/${list.length}(每天一次)…`;try{const w=await raw(list[i],tf);if(w.o){D.push(...w.o.D);done++}}catch(e){}}
+  if(done>=20){S("ob_pool_"+tf,{1:stat(D.filter(x=>x[0]===1)),"-1":stat(D.filter(x=>x[0]===-1))});S("ob_poolt_"+tf,Date.now())}}
+ const when=V=>{const a=V.q&&V.q.bars;if(!a||a.length<10)return"到 TP1 时间:样本不足,不估计";const t=x=>{const h=x*SEC[V.tf]/3600;return h<48?Math.round(h)+" 小时":(h/24).toFixed(1)+" 天"},at=f=>a[Math.floor((a.length-1)*f)];return`历史上到过 TP1 的单:一半在 ${t(at(.5))}内,四分之三在 ${t(at(.75))}内(没到的不计入)`};
 window.__levels=async k=>{const top=document.getElementById("modalTop");if(!top)return;let el=document.getElementById("ob-lv");if(!el){el=document.createElement("div");el.id="ob-lv";top.before(el)}
  const tok=window.__dt=(window.__dt||0)+1,sym=typeof selectedSymbol!=="undefined"?selectedSymbol:window.selectedSymbol,tf=typeof chartInterval!=="undefined"?chartInterval:window.chartInterval||"4h";(window.__pl||[]).forEach(l=>{try{candleSeries.removePriceLine(l)}catch(e){}});(window.__zz||[]).forEach(z=>{try{chart.removeSeries(z)}catch(e){}});window.__pl=[];window.__zz=[];el.textContent="正在核对…";
- try{const w=await raw(sym,tf);if(tok!==window.__dt)return;const V=judge(sym,tf,w),r=V.r,b=w.b,M=b.length>60?window.__map(b):null,line=(price,title,color)=>window.__pl.push(candleSeries.createPriceLine({price,title,color,lineWidth:1,lineStyle:2,axisLabelVisible:true}));
+ try{await pool(tf,tok,el);if(tok!==window.__dt)return;const w=await raw(sym,tf);if(tok!==window.__dt)return;const V=judge(sym,tf,w),r=V.r,b=w.b;
+   if(r&&r.d&&V.s!=="no"){const seen=[],opp=[];for(const t of["4h","8h"]){const x=t===tf?w:await raw(sym,t),o=x.o&&x.o.now,c=typeof v26State!=="undefined"?v26State.get(sym+"|"+t):null;
+      for(const[name,d]of[[t+" 交易单",o&&o.s!=="no"?o.d:0],[t+" 周期榜",c?c.dir:0]]){const txt=name+":"+(d>0?"多":d<0?"空":"无");seen.push(txt);if(d&&d!==r.d)opp.push(txt)}}
+     if(tok!==window.__dt)return;V.cross=seen.join(" · ");if(opp.length){V.s="veto";V.head="不下单:方向冲突("+opp.join("、")+")"}}
+   if(V.s==="go"||V.s==="wait"){const stop=(st,h)=>{V.s=st;V.head=h};
+     let stock=false;try{const a=TRADFI_META.get(sym);stock=!!a&&a.assetClass!=="CRYPTO"}catch(e){}
+     if(!stock&&sym!=="BTCUSDT"){const bt=await raw("BTCUSDT","4h"),c=bt.b.map(x=>x.close);let f=c[0],sl=c[0];c.forEach(v=>{f+=(v-f)*2/21;sl+=(v-sl)*2/51});const x=c[c.length-1],h4=x>sl&&f>sl?1:x<sl&&f<sl?-1:0,nm=v=>v>0?"多":v<0?"空":"中性";
+       if(!bt.o)stop("veto","不下单:BTC 数据不足");else{V.btc="BTC 日线 "+nm(bt.hd)+" · 4h "+nm(h4);if(bt.hd===-r.d||h4===-r.d)stop("veto","不下单:逆 BTC 大盘")}}
+     if(V.s==="go"||V.s==="wait"){let px=0;try{px=+(await get("/fapi/v1/ticker/price?symbol="+sym)).price}catch(e){}
+       const risk=Math.abs(r.e-r.sl),R=(px-r.e)*r.d/risk;
+       if(!(px>0))stop("veto","不下单:取不到现价");
+       else if((px-r.sl)*r.d<=0)stop("veto","已失效:现价越过止损");
+       else if((px-r.t1)*r.d>=0)stop("veto","已错过:现价到过 TP1 位置");
+       else if(V.s==="go"&&R>.3)stop("veto","别追:现价已跑出 "+R.toFixed(1)+"R,等回到 "+P(r.e+.3*risk*r.d)+(r.d>0?" 以下":" 以上"));
+       V.live="现价 "+P(px)+"(核对于 "+new Date().toLocaleTimeString()+")"}}
+   if(tok!==window.__dt)return
+   const M=b.length>60?window.__map(b):null,line=(price,title,color)=>window.__pl.push(candleSeries.createPriceLine({price,title,color,lineWidth:1,lineStyle:2,axisLabelVisible:true}));
   let fib="",ev="";if(M&&M.pts.length>1){const z=M.pts[M.pts.length-1];let y;for(let i=M.pts.length-2;i>=0;i--)if((M.pts[i].v-z.v)*(b[z.i].high===z.v?-1:1)>0){y=M.pts[i];break}
    if(y){const L=[.382,.5,.618].map(f=>[f,z.v+(y.v-z.v)*f]);fib="斐波回撤 "+L.map(([f,v])=>f+" = "+P(v)).join(" · ");L.forEach(([f,v])=>{try{line(v,"Fib "+f,"#8a8a8a")}catch(e){}})}}
   const has=r&&r.s!=="no";if(has){const d=r.d,c=b.map(x=>x.close);let g=0,l=0,e=c[0];c.forEach((x,i)=>{const m=i?x-c[i-1]:0;g+=(Math.max(m,0)-g)/14;l+=(Math.max(-m,0)-l)/14;e+=(x-e)*2/21});const rsi=100*g/(g+l||1),vr=b[b.length-1].volume/(b.slice(-21,-1).reduce((s,x)=>s+x.volume,0)/20||1),m=(t,ok)=>`<div>${ok?"✓":"✗"} ${t}</div>`;
    ev=m("大周期顺向",w.hd===d)+m("形态:"+r.name,true)+m("K线:"+(r.candle||"等确认"),!!r.candle)+m("量能 "+vr.toFixed(1)+" 倍",vr>=1.3)+m("RSI "+Math.round(rsi),d>0?rsi>50&&rsi<78:rsi<50&&rsi>22)+m("价格与 EMA20 同向",(c[c.length-1]-e)*d>0)}
   const box=(t,v)=>`<div>${t}<b>${P(v)}</b></div>`,risk=V.s==="go"||V.s==="wait";
-  el.innerHTML=`<div class="ob-h">${V.head}</div>${V.why?`<div>${V.why}</div>`:""}${has&&r.e?`<div class="ob-g">${box("Entry",r.e)}${box("SL",r.sl)}${box("TP1 平一半",r.t1)}${box("TP2参考",r.t2)}</div><div>到 TP1 概率估计 <b>${Math.round(V.p*100)}%</b>(保本约需 ${Math.round(V.be*100)}%;${V.pooled?"扫描币池":"仅本币"} ${V.q.n} 笔)${V.crowd?" · 资金费率拥挤":""}</div><div>${when(V)}</div>${risk?`<div>最多亏账户 0.5%:仓位约 ${Math.round(.5*Math.abs(r.e)/Math.abs(r.e-r.sl))}%</div>`:""}<details><summary>依据</summary>${ev}<div>${fib}</div></details>`:`<div>${fib}</div>`}<div class="ob-j"><button data-j="1">记一笔赚</button><button data-j="0">记一笔亏</button><button data-j="r">重新核对</button></div>`;
-  el.onclick=x=>{const v=x.target.dataset&&x.target.dataset.j;if(v===undefined)return;if(v==="r")CA.delete(sym+"|"+tf);else S("ob_j",G("ob_j",[]).concat([[new Date().toDateString(),+v]]).slice(-200));window.__levels(k)};
+  el.innerHTML=`<div class="ob-h">${V.head}</div>${V.cross?`<div>交叉核对 ${V.cross}</div>`:""}${V.btc?`<div>${V.btc}</div>`:""}${V.live?`<div>${V.live}</div>`:""}${V.why?`<div>${V.why}</div>`:""}${has&&r.e&&risk?`<div class="ob-g">${box("Entry",r.e)}${box("SL",r.sl)}${box("TP1 平一半",r.t1)}${box("TP2参考",r.t2)}</div><div>到 TP1 概率 <b>${V.q.n<30?"样本不足,不估计":Math.round(V.p*100)+"%"}</b>(保本约需 ${Math.round(V.be*100)}%;${V.pooled?"扫描币池":"仅本币"} ${V.q.n} 笔,累计 ${V.q.dr.toFixed(1)}R)${V.crowd?" · 资金费率拥挤":""}</div><div>${when(V)}</div>${risk?(()=>{const acct=+G("ob_acct",0),q=acct*.005/(Math.abs(r.e-r.sl)+Math.abs(r.e)*.0014);return`<div>账户 USDT <input data-a="1" type="number" min="0" inputmode="decimal" value="${acct||""}" style="width:110px;font-size:16px"> ${acct>0?`下单数量 <b>${P(q)}</b> 币 · 名义价值 ${Math.round(q*r.e)} U · 打止损约亏 ${P(acct*.005)} U(含手续费,不含滑点和资金费)`:"填入后按 0.5% 风险算数量"}</div>`})():""}<details><summary>依据</summary>${ev}<div>${fib}</div></details>`:`<div>${fib}</div>`}<div class="ob-j"><button data-j="1">记一笔赚</button><button data-j="0">记一笔亏</button><button data-j="r">重新核对</button></div>`;
+  el.onchange=x=>{if(x.target.dataset.a){S("ob_acct",+x.target.value||0);window.__levels(k)}};el.onclick=x=>{const v=x.target.dataset&&x.target.dataset.j;if(v===undefined)return;if(v==="r")CA.delete(sym+"|"+tf);else S("ob_j",G("ob_j",[]).concat([[new Date().toDateString(),+v]]).slice(-200));window.__levels(k)};
   if(risk){line(r.e,"Entry","#c6a565");line(r.sl,"SL","#b8555f");line(r.t1,"TP1","#5a9b78");line(r.t2,"TP2","#5a9b78")}
  }catch(e){if(tok===window.__dt)el.textContent="读取失败:"+e.message}};
 let run=0;window.__uni=async(syms,tf)=>{const id=++run,box=()=>document.getElementById("uni");const W=[];
